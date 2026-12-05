@@ -3,6 +3,10 @@ import path from "node:path";
 import type { Word } from "../src/types.js";
 import { readTsv } from "./readTsv.js";
 
+interface PartialWord extends Omit<Word, "definition"> {
+    definition?: string;
+}
+
 const vocabularyFile = path.resolve(
     import.meta.dirname,
     "../assets/vocabulary.core.tsv.gz",
@@ -85,7 +89,7 @@ const clues = readTsv(cluesFile, [
     "clue_E3",
 ]);
 
-const wordMap = new Map<string, Word>();
+const wordMap = new Map<string, PartialWord>();
 
 for await (const row of vocabulary) {
     const [
@@ -155,24 +159,30 @@ for await (const row of scoresLabels) {
 
 for await (const row of definitions) {
     const [word, definition] = row;
-    const wordObj = wordMap.get(word);
+    const trimmedDefinition = definition.trim();
 
-    if (wordObj != null) {
-        wordObj.definition = definition;
+    if (trimmedDefinition === "") {
+        continue;
+    }
+
+    const partialWord = wordMap.get(word);
+
+    if (partialWord != null) {
+        partialWord.definition = trimmedDefinition;
     }
 }
 
 for await (const row of clues) {
     const [word, clueW1, clueW2, clueW3, clueW4, clueW5] = row;
-    const wordObj = wordMap.get(word);
+    const partialWord = wordMap.get(word);
 
-    if (wordObj != null) {
+    if (partialWord != null) {
         const wordClues = [clueW1, clueW2, clueW3, clueW4, clueW5]
             .map(stripTrailingStar)
-            .filter((clue) => clue.length > 0 && clue !== "n/a");
+            .filter((clue) => clue !== "" && clue !== "n/a");
 
         if (wordClues.length > 0) {
-            wordObj.clues = wordClues;
+            partialWord.clues = wordClues;
         }
     }
 }
@@ -181,7 +191,9 @@ function stripTrailingStar(word: string): string {
     return word.replace(/[ *]+$/u, "").trim();
 }
 
-const words = Array.from(wordMap.values());
+const words: Word[] = Array.from(wordMap.values()).filter(
+    (word): word is Word => word.definition != null,
+);
 
 words.sort((a, b) => a.text.localeCompare(b.text));
 

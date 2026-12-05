@@ -28,7 +28,7 @@ export function GameWordComponent({ word, onClick }: Props): JSX.Element {
         <Button
             variant={null}
             className="game-word d-flex p-0 border-0"
-            disabled={!showText || word.word.definition == null}
+            disabled={!showText}
             onClick={showText ? onClick : undefined}
         >
             {wordLetters}

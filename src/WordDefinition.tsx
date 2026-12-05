@@ -24,7 +24,7 @@ export function WordDefinition({ word, onClose }: Props): JSX.Element {
                 className="mt-2"
                 // oxlint-disable-next-line react/no-danger
                 dangerouslySetInnerHTML={{
-                    __html: word.definition ?? "",
+                    __html: word.definition,
                 }}
             />
         </section>

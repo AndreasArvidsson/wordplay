@@ -1,6 +1,6 @@
 export interface Word {
     text: string;
-    definition?: string;
+    definition: string;
     clues?: string[];
 }
 
