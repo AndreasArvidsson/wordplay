@@ -12,7 +12,7 @@ export function Clues({ words }: Props): JSX.Element | null {
         }
         return {
             word,
-            clues: word.clues.slice(0, word.numCluesUsed),
+            usedClues: word.clues.slice(0, word.numCluesUsed),
         };
     });
 
@@ -22,12 +22,13 @@ export function Clues({ words }: Props): JSX.Element | null {
 
     return (
         <section className="mb-3 p-2 text-start border border-secondary rounded">
-            {wordsWithClues.map(({ word, clues }) => {
+            {wordsWithClues.map(({ word, usedClues }) => {
                 return (
                     <div key={word.word.text}>
-                        {word.word.text.length} letters:
+                        {word.word.text.length} letters. Clues{" "}
+                        {word.numCluesUsed} / {word.clues.length}:
                         <ul>
-                            {clues.map((clue, index) => (
+                            {usedClues.map((clue, index) => (
                                 <li key={index}>{clue}</li>
                             ))}
                         </ul>
